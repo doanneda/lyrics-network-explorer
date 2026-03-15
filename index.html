@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lyric Explorer — Digital Humanities Musicology Tool</title>
+  <meta name="description" content="Explore lyrical connections across songs through shared words." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Loading overlay -->
+  <div id="loading">
+    <div class="spinner"></div>
+    Loading dataset…
+  </div>
+
+  <!-- ── App Header ──────────────────────────────────────── -->
+  <header id="app-header">
+    <h1>Lyric Explorer</h1>
+    <div class="header-sep"></div>
+
+    <!-- Global song search -->
+    <div id="search-wrap">
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Search songs or artists…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button id="search-clear" title="Clear search">✕</button>
+    </div>
+
+    <span id="header-stats"></span>
+  </header>
+
+  <!-- ── Main Split Layout ──────────────────────────────── -->
+  <main id="main">
+
+    <!-- ────────── LEFT PANEL: Song + Lyrics ──────────── -->
+    <section id="left-panel">
+
+      <!-- Song selector dropdown -->
+      <div id="song-selector-bar">
+        <label for="song-select">Song</label>
+        <select id="song-select" aria-label="Select a song"></select>
+      </div>
+
+      <!-- Metadata card (populated by JS) -->
+      <div id="song-meta">
+        <div class="meta-title">Loading…</div>
+      </div>
+
+      <!-- Active word indicator bar -->
+      <div id="active-word-bar" role="status">
+        <span class="label">Selected word</span>
+        <span class="word-token"></span>
+        <button id="reset-word-btn">✕ Clear</button>
+      </div>
+
+      <!-- Lyrics scroll area -->
+      <div id="lyrics-scroll">
+        <p id="lyrics-instructions">
+          Click any highlighted word in the lyrics to explore which other songs share it.
+          Stopwords and very common words are excluded.
+        </p>
+        <!-- Word spans rendered here by LyricsRenderer -->
+        <div id="lyrics-display" role="article" aria-label="Song lyrics"></div>
+      </div>
+
+    </section>
+
+    <!-- ────────── RIGHT PANEL: Results ───────────────── -->
+    <section id="right-panel">
+
+      <!-- Controls bar -->
+      <div id="right-header">
+        <span class="rh-label">Related Songs</span>
+
+        <!-- View toggle -->
+        <div id="view-toggle" role="group" aria-label="Switch view">
+          <button class="view-btn active" data-view="list" title="List view">☰ List</button>
+          <button class="view-btn" data-view="network" title="Network view">⬡ Network</button>
+        </div>
+      </div>
+
+      <!-- Artist filter chips -->
+      <div id="artist-filter" role="group" aria-label="Filter by artist">
+        <!-- Built by JS -->
+      </div>
+
+      <!-- Right content area -->
+      <div id="right-content">
+
+        <!-- Empty / default state -->
+        <div id="empty-state">
+          <div class="es-icon">◈</div>
+          <p>
+            Select a song from the dropdown, then click any meaningful word
+            in the lyrics to discover connections across the dataset.
+          </p>
+        </div>
+
+        <!-- List view (related songs) -->
+        <div id="list-view" role="list" aria-live="polite">
+          <div id="results-summary"></div>
+          <!-- Song cards injected by ResultsList -->
+        </div>
+
+        <!-- Network / graph view -->
+        <div id="network-view">
+          <canvas id="network-canvas" aria-label="Word connection network"></canvas>
+          <div id="network-legend">
+            <!-- Artist legend items injected by UIController after data loads -->
+          </div>
+        </div>
+
+      </div><!-- /right-content -->
+
+    </section>
+
+  </main>
+
+  <!-- Tooltip for network hover -->
+  <div id="net-tooltip" role="tooltip"></div>
+
+  <script src="script.js"></script>
+
+  <!-- Build network legend after page loads -->
+  <script>
+    // Legend is built once data is ready; hooked into UIController.init via a small patch.
+    document.addEventListener('DOMContentLoaded', () => {
+      // Wait for data load then build legend
+      const interval = setInterval(() => {
+        const colors = Object.entries(
+          // ARTIST_COLORS is populated during loadData()
+          typeof ARTIST_COLORS !== 'undefined' ? ARTIST_COLORS : {}
+        );
+        if (colors.length === 0) return;
+        clearInterval(interval);
+        const legend = document.getElementById('network-legend');
+        colors.sort((a,b) => a[0].localeCompare(b[0])).forEach(([artist, color]) => {
+          const item = document.createElement('span');
+          item.className = 'legend-item';
+          item.innerHTML = `<span class="legend-dot" style="background:${color}"></span>${artist}`;
+          legend.appendChild(item);
+        });
+      }, 300);
+    });
+  </script>
+
+</body>
+</html>
