@@ -1,189 +1,43 @@
 # Lyric Explorer
-**A digital humanities tool for exploring lyrical connections across a song dataset.**
+
+An interactive tool for exploring lyrical connections across a dataset of 314 songs by six artists: **Anderson .Paak, Kendrick Lamar, Childish Gambino, Frank Ocean, Kacey Musgraves, and Lorde.**
+
+The central idea is simple: pick a song, click a word in its lyrics, and see every other song in the dataset that shares it — ranked by how often that word appears, filterable by artist, and visualizable as a network graph.
 
 ---
 
-## Files
+## How to use it
 
-| File | Purpose |
-|---|---|
-| `index.html` | Main app shell |
-| `style.css` | All visual styling |
-| `script.js` | App logic, lyric rendering, network graph |
-| `data.json` | Song dataset + word index (generated or sample) |
-| `preprocess.py` | Python script to convert your CSV → `data.json` |
+### Select a song
+Use the dropdown at the top-left to browse songs, grouped by artist. You can also type into the search bar to filter by song title or artist name.
 
----
+### Click a word
+Once a song is loaded, its lyrics appear in the left panel. Most words are clickable — stopwords like "the" and "and," punctuation, and words so common they appear in nearly every song are filtered out automatically, so clicking always surfaces something meaningful.
 
-## Step 1 — Convert your CSV to data.json
+When you click a word, it highlights in the lyrics and the right panel fills with every other song in the dataset that contains it.
 
-### Requirements
-```bash
-pip install pandas   # optional; only stdlib csv module is used by default
-```
+### Explore the results
+Results appear as cards showing the song title, artist, album, year, a short lyric snippet with your word highlighted, and a count of how many times it appears in that song. Cards are ranked by frequency.
 
-### Run the preprocessor
-```bash
-python preprocess.py --input your_songs.csv --output data.json
-```
+Click any card to load that song. The word you selected stays highlighted if it appears in the new lyrics, so you can keep following a thread across the dataset without losing your place.
 
-Your CSV must have these columns (exact names, case-insensitive):
-```
-artist, genre, project, year, song_title, lyrics_cleaned
-```
+### Filter by artist
+Use the artist chips at the top of the right panel to narrow results to one or more artists. This works in both the list view and the network view.
 
-#### Optional flags
-```bash
-# Only index words that appear at least 2 times total across all songs
-python preprocess.py --input songs.csv --output data.json --min-word-freq 2
+### Switch to the network view
+Toggle between **List** and **Network** using the buttons in the top-right. The network view places your selected word at the center and draws a node for each song that contains it. Node size scales with frequency, and node color represents the artist. Hover over any node to see the song's metadata, or click it to navigate there. You can drag nodes, scroll to zoom, and pan around the canvas.
 
-# Change the "too common" threshold (default 70% of songs)
-python preprocess.py --input songs.csv --output data.json --common-threshold 0.60
-```
-
-After running, replace the sample `data.json` with your generated one.
+### Reset
+Click **✕ Clear** at any point to deselect the active word and return to the default state.
 
 ---
 
-## Step 2 — Test locally
+## About the dataset
 
-Because the app loads `data.json` via `fetch()`, you need a local server
-(browsers block file:// XHR requests by default).
-
-**Python (simplest):**
-```bash
-cd lyric-explorer/
-python -m http.server 8080
-# Open http://localhost:8080
-```
-
-**Node.js (if preferred):**
-```bash
-npx serve .
-```
+The dataset covers 314 songs drawn from studio albums and mixtapes released between 2011 and 2018. Lyrics have been cleaned and tokenized for indexing. The word index maps every meaningful word to every song it appears in, along with a per-song occurrence count.
 
 ---
 
-## Step 3 — Host on GitHub Pages
+## About the project
 
-1. Create a new GitHub repository (e.g. `lyric-explorer`).
-
-2. Push all four files into the repo root:
-   ```
-   index.html
-   style.css
-   script.js
-   data.json
-   ```
-
-3. Go to **Settings → Pages**.
-
-4. Under **Source**, select:
-   - Branch: `main` (or `master`)
-   - Folder: `/ (root)`
-
-5. Click **Save**. GitHub will provide a URL like:
-   ```
-   https://yourusername.github.io/lyric-explorer/
-   ```
-   The site is usually live within 60 seconds.
-
-> **Note:** All file paths in the app are relative, so no configuration is needed.
-
----
-
-## Step 4 — Embed in Google Sites
-
-Google Sites supports embedding external pages via **iframe**.
-
-1. In your Google Site, click **Insert → Embed**.
-2. Paste your GitHub Pages URL:
-   ```
-   https://yourusername.github.io/lyric-explorer/
-   ```
-3. Click **Insert**.
-4. Resize the embed block to fill the page (recommended: full-width, ~700–900px tall).
-
-> **Tip:** Google Sites iframes default to a fixed height. In the embed settings,
-> set a minimum height of `700px` for the best experience.
-
----
-
-## How the app works
-
-### Interacting with lyrics
-- Use the **dropdown** at the top-left to select any song.
-- The lyrics are rendered in the left panel. **Meaningful words** are
-  clickable (stopwords and punctuation are excluded automatically).
-- Click a word → all songs sharing that word appear in the right panel,
-  ranked by frequency.
-- Click any result card to navigate to that song. The clicked word stays
-  highlighted if it also appears in the new song.
-
-### Views
-- **List view** (default): ranked cards with artist, year, lyric snippet,
-  and frequency badge.
-- **Network view**: force-directed graph where the clicked word is the
-  center node and connected nodes are songs. Node size reflects frequency,
-  node color represents artist. Hover a node to see metadata; click to navigate.
-
-### Filtering
-- **Artist chips** (top of right panel): toggle one or more artists to
-  narrow results in both list and network views.
-- **Search bar** (top of page): filters the song dropdown by title or artist.
-- **✕ Clear** button: deselects the active word and resets the right panel.
-
----
-
-## Customising
-
-### Colours
-Artist colors are auto-assigned from a 10-color palette in `script.js`:
-```js
-const ARTIST_PALETTE = [
-  '#4a6fa5','#b84c4c','#4e9e6e','#9a5db5','#c07840','#5a9aa5', ...
-];
-```
-Change these hex values to match your project's visual identity.
-
-### Stopwords
-Add or remove words from the `STOPWORDS` set at the top of `script.js`
-(and mirror the change in `preprocess.py` for consistency).
-
-### Common-word threshold
-In `script.js`, the threshold is calculated at load time:
-```js
-const threshold = Math.floor(AppState.songs.length * 0.7);
-```
-Lower the `0.7` to mark fewer words as "too common", or raise it to allow
-more words to be clickable.
-
----
-
-## Data format reference
-
-```jsonc
-{
-  "songs": [
-    {
-      "song_id": "1",           // unique string ID
-      "title": "Song Name",
-      "artist": "Artist Name",
-      "genre": "r&b",
-      "project": "Album Name",
-      "year": 2016,
-      "lyrics": "full lyrics text here",
-      "word_counts": {          // meaningful words only
-        "love": 3,
-        "night": 2
-      }
-    }
-  ],
-  "word_index": {
-    "love": [                   // sorted by count desc
-      { "song_id": "1", "count": 3 },
-      { "song_id": "4", "count": 1 }
-    ]
-  }
-}
-```
+This tool was built as part of a musicology research project examining lyrical patterns across genre, artist, and era. It is a static web application with no backend — all data is loaded from a single JSON file and all processing happens in the browser.
