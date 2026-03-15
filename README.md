@@ -1,6 +1,6 @@
 # Lyric Explorer
 
-An interactive tool for exploring lyrical connections across a dataset of 314 songs by six artists: **Anderson .Paak, Kendrick Lamar, Childish Gambino, Frank Ocean, Kacey Musgraves, and Lorde.**
+An interactive tool for exploring lyrical connections across a dataset of 314 songs by six artists: **Olivia Rodrigo, Laufey, Mitski, beabadoobee, keshi, and Anderson .Paak.**
 
 The central idea is simple: pick a song, click a word in its lyrics, and see every other song in the dataset that shares it — ranked by how often that word appears, filterable by artist, and visualizable as a network graph.
 
@@ -34,10 +34,10 @@ Click **✕ Clear** at any point to deselect the active word and return to the d
 
 ## About the dataset
 
-The dataset covers 314 songs drawn from studio albums and mixtapes released between 2011 and 2018. Lyrics have been cleaned and tokenized for indexing. The word index maps every meaningful word to every song it appears in, along with a per-song occurrence count.
+The dataset covers 314 songs drawn from studio albums and EPs released between 2012 and 2026. Lyrics have been cleaned and tokenized for indexing. The word index maps every meaningful word to every song it appears in, along with a per-song occurrence count.
 
 ---
 
 ## About the project
 
-This tool was built as part of a musicology research project examining lyrical patterns across genre, artist, and era. It is a static web application with no backend — all data is loaded from a single JSON file and all processing happens in the browser.
+This tool was built as part of a musicology research project examining lyrical themes across artist and genre, specifically for Western-raised Asian artists in Pop, Indie, and R&B. It is a static web application with no backend — all data is loaded from a single JSON file and all processing happens in the browser.
